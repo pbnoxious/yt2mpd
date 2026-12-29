@@ -121,6 +121,9 @@ def main():
         prune_dir(oldfiles, settings.music_dir)
 
     filenames = download(cliargs.identifier, settings.music_dir, settings.tmp_dir)
+    if not filenames:
+        sys.exit("No files were downloaded.")
+
     print(f"{len(filenames)} Files were downloaded, now updating mpd and adding files")
     update_mpd()
     songtags = []
