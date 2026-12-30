@@ -98,11 +98,12 @@ def add_song_to_mpd(filename):
 
 def prune_dir(filenames, music_dir):
     """Remove all given files from the tmp_dir if not in current mpd playlist"""
-    mpd_query = subprocess.Popen(
-        ["mpc", "playlist", "-f", "%file%"], stdout=subprocess.PIPE
-    )
-    curr_playlist = mpd_query.communicate()[0].decode("UTF-8").split("\n")
-    for f in set(filenames).difference(curr_playlist):  # only those not in playlist
+    playlist = subprocess.check_output(["mpc", "playlist", "-f", "%file%"])
+    # Compare raw paths so non-UTF-8 filenames from mpc and os.listdir round-trip.
+    queued = set(playlist.split(b"\n"))
+    for f in set(filenames):
+        if os.fsencode(f) in queued:
+            continue
         os.remove(os.path.join(music_dir, f))  # f contains tmp_dir
         filenames.remove(f)
     return filenames  # Return cleaned up list
